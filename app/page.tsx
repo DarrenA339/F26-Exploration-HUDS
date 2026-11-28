@@ -9,8 +9,6 @@ import CalorieTracker from "@/components/calTrackerOverlay";
 
 
 export default function Home() {
-    // this is an array of all of our foods with their info
-    const foods = getAllFoods();
   return (
     <>
     <main>

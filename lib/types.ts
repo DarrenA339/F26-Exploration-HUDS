@@ -1,9 +1,9 @@
 /**
  * Shared domain types for the HUDS prototype.
  *
- * These describe the shape of the data only. Sample values live in
- * `data/foods.ts` today; when a real menu API or database shows up, only that
- * file needs to change — everything else keeps importing these types.
+ * These describe the shape of the data only. Menu items live in the Supabase
+ * `foods` table (read through `data/foods.ts`; seeded from
+ * `data/sampleFoods.ts`). Everything else keeps importing these types.
  */
 
 /** The meal/menu sections, matching the labels on the <MealButton /> row. */

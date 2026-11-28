@@ -1,56 +1,89 @@
-import Link from "next/link";
+"use client";
+
+import { useEffect, useState } from "react";
 import MealButton from "@/components/mealButton";
-import DietaryTag from "@/components/dietaryTag";
-import FoodInfoOverlay from "@/components/foodInfoOverlay";
 import FoodCard from "@/components/foodCard";
 import Header from "@/components/header";
-import { getAllFoods } from "@/data/foods"
 import Preamble from "@/components/preamble";
+import { getFoodsByMeal } from "@/data/foods";
+import { MEALS, type FoodItem, type Meal } from "@/lib/types";
 
-export default function Home() {
-    // this is an array of all of our foods with their info
-    const foods = getAllFoods();
+/** The last finished fetch, tagged with the meal it was for. */
+type MenuResult = { meal: Meal; foods: FoodItem[]; error: string | null };
+
+export default function MainMenu() {
+  const [meal, setMeal] = useState<Meal>("Breakfast");
+  const [result, setResult] = useState<MenuResult | null>(null);
+
+  // Re-fetch from Supabase whenever the selected meal changes.
+  useEffect(() => {
+    // If the user switches meals before the last request finishes, ignore the
+    // stale response so it can't overwrite the newer one.
+    let cancelled = false;
+
+    getFoodsByMeal(meal)
+      .then((foods) => {
+        if (!cancelled) setResult({ meal, foods, error: null });
+      })
+      .catch((err: Error) => {
+        if (!cancelled) setResult({ meal, foods: [], error: err.message });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [meal]);
+
+  // Still loading until a result for the *currently selected* meal arrives.
+  const loading = result?.meal !== meal;
+  const foods = loading ? [] : result.foods;
+  const error = loading ? null : result.error;
+
   return (
     <>
-    <Header></Header>
-    <main>
+      <Header />
+      <main>
         <div className="mt-8 mb-10">
-            <Preamble
-            title = "Undergraduate Dining Menu"
-            overview = "2026-2027 Menu for On-Campus Residents"
+          <Preamble
+            title="Undergraduate Dining Menu"
+            overview="2026-2027 Menu for On-Campus Residents"
             paragraph="Find out what's planned for this week's menu including vegetarian and vegan options, as well as full ingredient listings and allergens. Select what meal time you want to know more information about and see the daily offerings!"
-            />
+          />
         </div>
 
-      <div className = 'flex flex-wrap justify-center'>
-        <MealButton label="Breakfast" isActive={false} />
-        <MealButton label="Lunch" isActive={false} />
-        <MealButton label="Dinner" isActive={false} />
-        <MealButton label="Salad Bar" isActive={true} />
-        <MealButton
-          label="Desserts & Daily Offerings"
-          isActive={false}
-        />
-      </div>
+        <div className="flex flex-wrap justify-center">
+          {MEALS.map((m) => (
+            <MealButton
+              key={m}
+              label={m}
+              isActive={m === meal}
+              onClick={() => setMeal(m)}
+            />
+          ))}
+        </div>
 
-
-      <div>
-        {/* {foods.map((food) => (
-            <FoodInfoOverlay key={food.id}
-            name={food.name}
-            meal={food.meals.join(", ")}
-            servingSize={food.servingSize}
-            imageSrc={food.imageSrc}
-            dietaryLabels={food.dietaryLabels}
-            ingredients={food.ingredients}
-            allergens={food.allergens}
-            nutrition={food.nutrition}
-      />
-        ))} */}
-      </div>
-
-
-    </main>
+        <div className="flex flex-wrap justify-center gap-4 mt-6 mb-10">
+          {loading && <p>Loading menu…</p>}
+          {error && (
+            <p className="text-red-600">Couldn&apos;t load the menu: {error}</p>
+          )}
+          {!loading && !error && foods.length === 0 && (
+            <p>Nothing on the {meal} menu yet.</p>
+          )}
+          {!loading &&
+            !error &&
+            foods.map((food) => (
+              <FoodCard
+                key={food.id}
+                name={food.name}
+                imageSrc={food.imageSrc}
+                calories={food.nutrition.calories}
+                servings={1}
+                tags={food.dietaryLabels}
+              />
+            ))}
+        </div>
+      </main>
     </>
   );
 }

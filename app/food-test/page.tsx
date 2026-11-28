@@ -5,8 +5,8 @@ import { getAllFoods } from "@/data/foods";
  * Scratch page for eyeballing the overlay against the sample menu.
  * Visit /food-test.
  */
-export default function FoodTest() {
-  const foods = getAllFoods();
+export default async function FoodTest() {
+  const foods = await getAllFoods();
 
   return (
     <main className="bg-gray-100">

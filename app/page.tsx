@@ -4,18 +4,19 @@ import DietaryTag from "@/components/dietaryTag";
 import FoodInfoOverlay from "@/components/foodInfoOverlay";
 import FoodCard from "@/components/foodCard";
 import Header from "@/components/header";
+import { getAllFoods } from "@/data/foods"
+import CalorieTracker from "@/components/calTrackerOverlay";
+
 
 export default function Home() {
   return (
     <>
     <main>
-        <Link href="/main-menu">
+        <Link href="/main-menu"> 
             <button className="border rounded-lg bg-green-100 text-black w-50 h-10 hover:cursor-pointer">Go to Menu</button>
         </Link>
 
-     
-        
     </main>
     </>
   );
-}
+} 

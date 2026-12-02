@@ -30,8 +30,8 @@ export default function HouseDropdown({
     <div className="contents">
     <div className="flex flex-col items-center gap-2">
       {/* TOP: House crest */}
-      <div>
-        {/* Display house image here */}
+      <Link href="/main-menu">
+        {/* Clicking the crest goes to the menu */}
         <Image
           src={house.imageSrc}
           alt={`${house.name} crest`}
@@ -39,7 +39,7 @@ export default function HouseDropdown({
           height={150}
           className="h-40 w-auto object-contain"
         />
-      </div>
+      </Link>
 
       {/* BOTTOM: House name and dropdown arrow */}
       <button

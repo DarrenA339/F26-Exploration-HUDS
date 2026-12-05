@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { FOODS as SAMPLE_FOODS } from "@/data/sampleFoods";
 import {
   isFoodCategory,
   type Allergen,
@@ -49,8 +50,24 @@ function toFoodItem(row: FoodRow): FoodItem {
   };
 }
 
+/**
+ * Without Supabase keys in .env.local, use the sample menu instead of crashing.
+ * Warns once so it's obvious the data isn't coming from the database.
+ */
+let warned = false;
+function sampleFoods(): FoodItem[] {
+  if (!warned) {
+    console.warn(
+      "No NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local — showing sample menu data instead."
+    );
+    warned = true;
+  }
+  return [...SAMPLE_FOODS].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /** Every item on the menu, alphabetically. */
 export async function getAllFoods(): Promise<FoodItem[]> {
+  if (!supabase) return sampleFoods();
   const { data, error } = await supabase
     .from("foods")
     .select("*")
@@ -62,6 +79,7 @@ export async function getAllFoods(): Promise<FoodItem[]> {
 
 /** Items served at a given meal, alphabetically. */
 export async function getFoodsByMeal(meal: Meal): Promise<FoodItem[]> {
+  if (!supabase) return sampleFoods().filter((f) => f.meals.includes(meal));
   const { data, error } = await supabase
     .from("foods")
     .select("*")
@@ -74,6 +92,7 @@ export async function getFoodsByMeal(meal: Meal): Promise<FoodItem[]> {
 
 /** One item by its slug, or `undefined` if there is no match. */
 export async function getFoodById(id: string): Promise<FoodItem | undefined> {
+  if (!supabase) return sampleFoods().find((f) => f.id === id);
   const { data, error } = await supabase
     .from("foods")
     .select("*")

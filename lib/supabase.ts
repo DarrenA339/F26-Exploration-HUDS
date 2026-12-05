@@ -13,10 +13,10 @@ import { createClient } from "@supabase/supabase-js";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-if (!url || !publishableKey) {
-  throw new Error(
-    "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local (restart `npm run dev` after adding them)."
-  );
-}
-
-export const supabase = createClient(url, publishableKey);
+/**
+ * The Supabase client, or `null` when the keys aren't set. Without keys the app
+ * falls back to the sample menu in `data/sampleFoods.ts` (see `data/foods.ts`)
+ * instead of crashing, so you can still work on the UI.
+ */
+export const supabase =
+  url && publishableKey ? createClient(url, publishableKey) : null;

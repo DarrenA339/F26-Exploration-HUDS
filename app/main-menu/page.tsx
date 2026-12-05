@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import MealButton from "@/components/mealButton";
 import FoodCard from "@/components/foodCard";
+import { useCalorieTracker } from "@/components/calorieTrackerProvider";
 import FoodInfoOverlay from "@/components/foodInfoOverlay";
 import Header from "@/components/header";
 import Preamble from "@/components/preamble";
@@ -17,16 +18,18 @@ export default function MainMenu() {
   const [meal, setMeal] = useState<Meal>("Breakfast");
   const [result, setResult] = useState<MenuResult | null>(null);
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
+  const { isOpen: trackerOpen } = useCalorieTracker();
 
   // Close the food info overlay with Escape.
   useEffect(() => {
-    if (!selectedFood) return;
+    // Leave Escape to the calorie tracker when it is stacked on top.
+    if (!selectedFood || trackerOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelectedFood(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedFood]);
+  }, [selectedFood, trackerOpen]);
 
   // Re-fetch from Supabase whenever the selected meal changes.
   useEffect(() => {
@@ -117,8 +120,10 @@ export default function MainMenu() {
             <FoodInfoOverlay
               // key resets the serving stepper when a different food is opened
               key={selectedFood.id}
+              foodId={selectedFood.id}
               name={selectedFood.name}
               meal={meal}
+              trackerMeal={meal}
               servingSize={selectedFood.servingSize}
               imageSrc={selectedFood.imageSrc}
               dietaryLabels={selectedFood.dietaryLabels}

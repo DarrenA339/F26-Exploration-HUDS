@@ -13,7 +13,9 @@ export default async function FoodTest() {
       {foods.map((food) => (
         <FoodInfoOverlay
           key={food.id}
+          foodId={food.id}
           name={food.name}
+          trackerMeal={food.meals[0]}
           meal={food.meals.join(" · ")}
           servingSize={food.servingSize}
           imageSrc={food.imageSrc}

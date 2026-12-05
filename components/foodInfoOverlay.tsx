@@ -1,15 +1,21 @@
 "use client";
 
 import {useState} from "react";
+import {useCalorieTracker} from "@/components/calorieTrackerProvider";
 import NutritionLabel from "@/components/nutritionLabel";
 import DietaryTag from "@/components/dietaryTag";
 import {ALLERGEN_TAG_COLORS, dietaryTagColors} from "@/lib/dietaryColors";
-import type {Allergen, DietaryLabel, NutritionFacts} from "@/lib/types";
+import type {Allergen, DietaryLabel, Meal, NutritionFacts} from "@/lib/types";
 
 
 type FoodInfoOverlayProps = {
+  /** Used to match entries in the calorie tracker. */
+  foodId: string;
   name: string;
+  /** Display text for the header (may list several meals). */
   meal: string;
+  /** The single meal this dish is logged under in the calorie tracker. */
+  trackerMeal: Meal;
   servingSize: string;
   imageSrc: string;
   dietaryLabels: DietaryLabel[];
@@ -22,8 +28,10 @@ type FoodInfoOverlayProps = {
 };
 
 export default function FoodInfoOverlay({
+  foodId,
   name,
   meal,
+  trackerMeal,
   servingSize,
   imageSrc,
   dietaryLabels,
@@ -33,6 +41,16 @@ export default function FoodInfoOverlay({
   onClose,
 }: FoodInfoOverlayProps) {
     const [servings, setServings] = useState(1);
+  const {addEntry, openTracker, entries} = useCalorieTracker();
+  const [justAdded, setJustAdded] = useState(false);
+  const alreadyLogged = entries.find((e) => e.foodId === foodId && e.meal === trackerMeal);
+
+  const handleAdd = () => {
+    addEntry({foodId, name, meal: trackerMeal, servingSize, nutrition}, servings);
+    setServings(1);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1500);
+  };
   return (
     <div className="m-5 bg-white border rounded-lg p-8">
       {/* Dark background overlay */}
@@ -106,10 +124,12 @@ export default function FoodInfoOverlay({
 
           <div className="flex gap-4">
             {/* View Calorie Tracker button */}
-            <button className="px-5 border-2 border-[#a51c30] rounded-full font-bold text-[#a51c30] bg-white hover:cursor-pointer hover:bg-[#a51c30] hover:text-white active:opacity-60 transition duration-150 ease-in-out">View Calorie Tracker</button>
+            <button onClick={openTracker} className="px-5 border-2 border-[#a51c30] rounded-full font-bold text-[#a51c30] bg-white hover:cursor-pointer hover:bg-[#a51c30] hover:text-white active:opacity-60 transition duration-150 ease-in-out">View Calorie Tracker</button>
 
             {/* Add to Calorie Tracker button */}
-            <button className="px-5 rounded-full bg-[#a51c30] text-white font-bold hover:opacity-75 cursor-pointer active:opacity-60 transition duration-150 ease-in-out">Add to Calorie Tracker</button>
+            <button onClick={handleAdd} className="px-5 rounded-full bg-[#a51c30] text-white font-bold hover:opacity-75 cursor-pointer active:opacity-60 transition duration-150 ease-in-out">
+              {justAdded ? "Added ✓" : alreadyLogged ? `Add more (${alreadyLogged.servings} logged)` : "Add to Calorie Tracker"}
+            </button>
           </div>
         </div>
       </div>

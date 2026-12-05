@@ -8,7 +8,6 @@ import { useCalorieTracker } from "@/components/calorieTrackerProvider";
 import FoodInfoOverlay from "@/components/foodInfoOverlay";
 import Header from "@/components/header";
 import Preamble from "@/components/preamble";
-import CalTrackerButton from "@/components/calTrackerButton";
 import { getFoodsByMeal } from "@/data/foods";
 import {
   FOOD_CATEGORIES,
@@ -102,10 +101,6 @@ export default function MainMenu() {
               onClick={() => setMeal(m)}
             />
           ))}
-        </div>
-
-        <div className="flex justify-center my-8">
-          <CalTrackerButton />
         </div>
 
         <div className="mx-auto mt-6 mb-10 max-w-6xl px-6">

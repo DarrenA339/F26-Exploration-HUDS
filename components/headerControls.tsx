@@ -4,12 +4,7 @@ import { use, useState, type ReactNode } from "react";
 import { browser } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import { houses } from "@/data/houses";
-
-/** "2026-12-01" for the given date, in the viewer's local time zone. */
-function toDateKey(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
+import { toDateKey } from "@/lib/dates";
 
 /** Today plus the next 6 days, labeled like "Today · Sun, Nov 8". */
 function upcomingDays() {

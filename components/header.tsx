@@ -21,13 +21,6 @@ export default function Header() {
 
       {/* RIGHT: Navigation controls */}
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <Link
-          href="/login"
-          className="rounded-xl border border-white/40 bg-white/10 px-4 py-3 font-bold text-white hover:bg-white/20"
-        >
-          Login
-        </Link>
-
         {/* The dropdowns read the URL (?house=...&date=...), so Next.js needs
             them inside a Suspense boundary. The fallback looks the same. */}
         <Suspense fallback={<HeaderControlsFallback />}>

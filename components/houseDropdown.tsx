@@ -3,17 +3,18 @@
 import Image from "next/image";
 import type { HouseInfo, InfoRow } from "@/data/houses";
 import Link from "next/link";
-import { useState } from "react";
-
 
 type HouseDropdownProps = {
   house: HouseInfo;
+  isOpen: boolean; // the parent tells if it's open
+  onToggle: () => void; // i tell parent when i'm clicked
 };
 
 export default function HouseDropdown({
-  house
+  house,
+  isOpen,
+  onToggle
 }: HouseDropdownProps) {
-  const [isOpen, setIsOpen] = useState(false);
   // Annenberg, Fly-By and Hillel aren't houses, so they don't get "House" in the title.
   const title = ["Annenberg", "Fly-By", "Hillel"].includes(house.name)
     ? house.name
@@ -30,8 +31,7 @@ export default function HouseDropdown({
     <div className="contents">
     <div className="flex flex-col items-center gap-2">
       {/* TOP: House crest */}
-      <Link href="/main-menu">
-        {/* Clicking the crest goes to the menu */}
+      <Link href={{ pathname: "/main-menu", query: { house: house.name } }}>        {/* Clicking the crest goes to the menu */}
         <Image
           src={house.imageSrc}
           alt={`${house.name} crest`}
@@ -43,7 +43,7 @@ export default function HouseDropdown({
 
       {/* BOTTOM: House name and dropdown arrow */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={onToggle}
         className="flex items-center gap-2 cursor-pointer"
       >
         <p className="text-2xl underline">{house.name}</p>
@@ -52,8 +52,7 @@ export default function HouseDropdown({
     </div>
       {isOpen && (
         <div className="col-span-full bg-gray-200 rounded-md p-4 text-center">
-          <Link href="/main-menu">
-            <h3 className="font-bold underline text-lg">{title} Menu Offerings</h3>
+          <Link href={{ pathname: "/main-menu", query: { house: house.name } }}>            <h3 className="font-bold underline text-lg">{title} Menu Offerings</h3>
           </Link>
           <Section heading="Hours of Operation" rows={house.hours} />
           <Section heading={locationHeading} rows={house.location} />

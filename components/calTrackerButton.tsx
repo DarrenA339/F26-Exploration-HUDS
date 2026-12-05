@@ -8,13 +8,13 @@ type CalTrackerButtonProps = {
 };
 
 export default function CalTrackerButton({ compact = false }: CalTrackerButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const { openTracker } = useCalorieTracker();
 
   return (
     <>
       {/* The button */}
       <button
-        onClick={() => setIsOpen(true)}
+        onClick={openTracker}
         className={`flex items-center bg-white font-serif font-bold text-[#9B2335] cursor-pointer hover:bg-gray-50 active:opacity-70 transition duration-150 ease-in-out ${
           compact ? "gap-3 rounded-xl px-5 py-3" : "gap-4 rounded-2xl px-9 py-6 text-2xl"
         }`}
@@ -25,19 +25,6 @@ export default function CalTrackerButton({ compact = false }: CalTrackerButtonPr
         </svg>
         Enter Calorie Tracker Mode
       </button>
-
-      {/* The overlay: dark backdrop + tracker, shown when the button is clicked */}
-      {isOpen && (
-        <div
-          onClick={() => setIsOpen(false)}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-10"
-        >
-          {/* stopPropagation so clicks inside the tracker don't close it */}
-          <div onClick={(e) => e.stopPropagation()}>
-            <CalorieTracker onClose={() => setIsOpen(false)} />
-          </div>
-        </div>
-      )}
     </>
   );
 }

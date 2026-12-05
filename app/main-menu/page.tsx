@@ -3,16 +3,42 @@
 import { useEffect, useState } from "react";
 import MealButton from "@/components/mealButton";
 import FoodCard from "@/components/foodCard";
+import MenuSection from "@/components/menuSection";
 import { useCalorieTracker } from "@/components/calorieTrackerProvider";
 import FoodInfoOverlay from "@/components/foodInfoOverlay";
 import Header from "@/components/header";
 import Preamble from "@/components/preamble";
 import CalTrackerButton from "@/components/calTrackerButton";
 import { getFoodsByMeal } from "@/data/foods";
-import { MEALS, type FoodItem, type Meal } from "@/lib/types";
+import {
+  FOOD_CATEGORIES,
+  MEALS,
+  type FoodCategory,
+  type FoodItem,
+  type Meal,
+} from "@/lib/types";
 
 /** The last finished fetch, tagged with the meal it was for. */
 type MenuResult = { meal: Meal; foods: FoodItem[]; error: string | null };
+
+/**
+ * Buckets foods by category, in FOOD_CATEGORIES order, dropping empty ones.
+ * Foods keep their incoming (alphabetical) order within each section.
+ */
+function groupByCategory(
+  foods: FoodItem[]
+): { category: FoodCategory; foods: FoodItem[] }[] {
+  const buckets = new Map<FoodCategory, FoodItem[]>();
+  for (const food of foods) {
+    const bucket = buckets.get(food.category);
+    if (bucket) bucket.push(food);
+    else buckets.set(food.category, [food]);
+  }
+  return FOOD_CATEGORIES.filter((c) => buckets.has(c)).map((category) => ({
+    category,
+    foods: buckets.get(category)!,
+  }));
+}
 
 export default function MainMenu() {
   const [meal, setMeal] = useState<Meal>("Breakfast");
@@ -82,26 +108,32 @@ export default function MainMenu() {
           <CalTrackerButton />
         </div>
 
-        <div className="flex flex-wrap justify-center gap-4 mt-6 mb-10">
-          {loading && <p>Loading menu…</p>}
+        <div className="mx-auto mt-6 mb-10 max-w-6xl px-6">
+          {loading && <p className="text-center">Loading menu…</p>}
           {error && (
-            <p className="text-red-600">Couldn&apos;t load the menu: {error}</p>
+            <p className="text-center text-red-600">
+              Couldn&apos;t load the menu: {error}
+            </p>
           )}
           {!loading && !error && foods.length === 0 && (
-            <p>Nothing on the {meal} menu yet.</p>
+            <p className="text-center">Nothing on the {meal} menu yet.</p>
           )}
           {!loading &&
             !error &&
-            foods.map((food) => (
-              <FoodCard
-                key={food.id}
-                name={food.name}
-                imageSrc={food.imageSrc}
-                calories={food.nutrition.calories}
-                servings={1}
-                tags={food.dietaryLabels}
-                onClick={() => setSelectedFood(food)}
-              />
+            groupByCategory(foods).map((section) => (
+              <MenuSection key={section.category} title={section.category}>
+                {section.foods.map((food) => (
+                  <FoodCard
+                    key={food.id}
+                    name={food.name}
+                    imageSrc={food.imageSrc}
+                    calories={food.nutrition.calories}
+                    servings={1}
+                    tags={food.dietaryLabels}
+                    onClick={() => setSelectedFood(food)}
+                  />
+                ))}
+              </MenuSection>
             ))}
         </div>
       </main>

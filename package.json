@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx --env-file=.env.local scripts/seed.mts",
+    "import-foods": "tsx --env-file=.env.local scripts/import-foods.mts",
     "link-images": "tsx --env-file=.env.local scripts/link-food-images.mts"
   },
   "dependencies": {

@@ -22,6 +22,50 @@ export const MEALS: Meal[] = [
   "Desserts & Daily Offerings",
 ];
 
+/**
+ * The station/section an item is served under, taken from the headings HUDS
+ * uses on its FoodPro menus (foodpro.huds.harvard.edu). A few HUDS headings are
+ * tidied for display: "Today's Soup" -> "Soups", "Veg,Vegan" -> "Vegetarian &
+ * Vegan", "Sand/ Deli" -> "Sandwiches & Deli", "Bagel" -> "Bagels",
+ * "Starch And Potatoes" -> "Starches & Potatoes", "Chili Bar/Stew" ->
+ * "Chili & Stew Bar".
+ *
+ * The order of this array is the order sections appear on the menu page.
+ * "Other" is the fallback for rows with no (or an unknown) category.
+ */
+export const FOOD_CATEGORIES = [
+  "Breakfast Entrees",
+  "Breakfast Meats",
+  "Breakfast Bakery",
+  "Bagels",
+  "Build Your Own",
+  "Featured Special Bar",
+  "Soups",
+  "Entrees",
+  "Vegetarian & Vegan",
+  "Plant Protein",
+  "Halal",
+  "From the Grill",
+  "Sandwiches & Deli",
+  "Chili & Stew Bar",
+  "Starches & Potatoes",
+  "Vegetables",
+  "Sides",
+  "Brown Rice Station",
+  "Whole Grain Pasta Bar",
+  "Gut Health Station",
+  "Salad Bar",
+  "Fresh Fruit",
+  "Desserts",
+  "Other",
+] as const;
+
+export type FoodCategory = (typeof FOOD_CATEGORIES)[number];
+
+export function isFoodCategory(value: unknown): value is FoodCategory {
+  return (FOOD_CATEGORIES as readonly unknown[]).includes(value);
+}
+
 /** Dietary callouts. Keep in sync with the color maps in the UI components. */
 export type DietaryLabel =
   | "Vegan"
@@ -76,6 +120,8 @@ export type FoodItem = {
   name: string;
   /** An item can appear at more than one meal (rice shows up at lunch AND dinner). */
   meals: Meal[];
+  /** The HUDS menu section it's listed under, e.g. "Entrees" or "Soups". */
+  category: FoodCategory;
   /** It's a string bc we want a Human-readable serving, e.g. "1/4 cup (45g)". Shown in the header and on the label. */
   servingSize: string;
   imageSrc: string;

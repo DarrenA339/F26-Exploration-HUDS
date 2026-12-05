@@ -27,6 +27,7 @@ const rows = FOODS.map((food) => ({
   id: food.id,
   name: food.name,
   meals: food.meals,
+  category: food.category,
   serving_size: food.servingSize,
   image_src: food.imageSrc,
   dietary_labels: food.dietaryLabels,

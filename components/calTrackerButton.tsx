@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import CalorieTracker from "@/components/calTrackerOverlay";
+import { useCalorieTracker } from "@/components/calorieTrackerProvider";
 
 type CalTrackerButtonProps = {
   /** Smaller version for the header bar. */

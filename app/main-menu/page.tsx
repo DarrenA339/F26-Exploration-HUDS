@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import MealButton from "@/components/mealButton";
 import FoodCard from "@/components/foodCard";
+import { useCalorieTracker } from "@/components/calorieTrackerProvider";
+import FoodInfoOverlay from "@/components/foodInfoOverlay";
 import Header from "@/components/header";
 import Preamble from "@/components/preamble";
 import CalTrackerButton from "@/components/calTrackerButton";
@@ -15,6 +17,19 @@ type MenuResult = { meal: Meal; foods: FoodItem[]; error: string | null };
 export default function MainMenu() {
   const [meal, setMeal] = useState<Meal>("Breakfast");
   const [result, setResult] = useState<MenuResult | null>(null);
+  const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
+  const { isOpen: trackerOpen } = useCalorieTracker();
+
+  // Close the food info overlay with Escape.
+  useEffect(() => {
+    // Leave Escape to the calorie tracker when it is stacked on top.
+    if (!selectedFood || trackerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedFood(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedFood, trackerOpen]);
 
   // Re-fetch from Supabase whenever the selected meal changes.
   useEffect(() => {
@@ -85,10 +100,41 @@ export default function MainMenu() {
                 calories={food.nutrition.calories}
                 servings={1}
                 tags={food.dietaryLabels}
+                onClick={() => setSelectedFood(food)}
               />
             ))}
         </div>
       </main>
+
+      {selectedFood && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50"
+          onClick={() => setSelectedFood(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedFood.name}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <FoodInfoOverlay
+              // key resets the serving stepper when a different food is opened
+              key={selectedFood.id}
+              foodId={selectedFood.id}
+              name={selectedFood.name}
+              meal={meal}
+              trackerMeal={meal}
+              servingSize={selectedFood.servingSize}
+              imageSrc={selectedFood.imageSrc}
+              dietaryLabels={selectedFood.dietaryLabels}
+              ingredients={selectedFood.ingredients}
+              allergens={selectedFood.allergens}
+              nutrition={selectedFood.nutrition}
+              onClose={() => setSelectedFood(null)}
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

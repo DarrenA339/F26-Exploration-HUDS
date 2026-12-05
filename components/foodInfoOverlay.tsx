@@ -17,6 +17,8 @@ type FoodInfoOverlayProps = {
   allergens: Allergen[];
   /** Per-serving numbers. The panel on the right is rendered from these. */
   nutrition: NutritionFacts;
+
+  onClose?: () => void;
 };
 
 export default function FoodInfoOverlay({
@@ -28,6 +30,7 @@ export default function FoodInfoOverlay({
   ingredients,
   allergens,
   nutrition,
+  onClose,
 }: FoodInfoOverlayProps) {
     const [servings, setServings] = useState(1);
   return (
@@ -40,7 +43,7 @@ export default function FoodInfoOverlay({
         <div className="flex justify-between">
             {/* Contains food name and close button */}
             <h1 className="font-bold text-3xl">{name}</h1>
-            <button className="flex justify-center items-center size-10 rounded-full bg-gray-200 hover:bg-gray-300 active:opacity-70 cursor-pointer transition duration-150 ease-in-out">
+            <button onClick={onClose} aria-label="Close" className="flex justify-center items-center size-10 rounded-full bg-gray-200 hover:bg-gray-300 active:opacity-70 cursor-pointer transition duration-150 ease-in-out">
                 <svg viewBox="0 0 24 24" className="size-5 stroke-current" fill="none" strokeWidth={2} strokeLinecap="round">
                     <path d="M6 6l12 12M18 6L6 18" />
                 </svg>

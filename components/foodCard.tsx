@@ -7,11 +7,16 @@ type FoodCardProps = {
   calories: number;
   servings: number;
   tags: string[];
+  onClick?: () => void;
 };
 
-export default function FoodCard({ name, imageSrc, calories, servings, tags }: FoodCardProps) {
+export default function FoodCard({ name, imageSrc, calories, servings, tags, onClick }: FoodCardProps) {
   return (
-    <div className="flex w-full max-w-[400px] gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full max-w-[400px] gap-4 rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-sm cursor-pointer transition duration-150 ease-in-out hover:shadow-md active:opacity-80"
+    >
       {/* Image */}
       <img
         src={imageSrc}
@@ -40,6 +45,6 @@ export default function FoodCard({ name, imageSrc, calories, servings, tags }: F
           ))}
         </div>
       </div>
-    </div>
+    </button>
   );
 }

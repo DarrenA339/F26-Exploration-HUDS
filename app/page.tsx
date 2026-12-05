@@ -1,7 +1,6 @@
 import Header from "@/components/header";
 import Preamble from "@/components/preamble";
-import HouseDropdown from "@/components/houseDropdown";
-import { houses } from "@/data/houses";
+import HouseGrid from "@/components/houseGrid";
 
 export default function Home() {
   return (
@@ -17,11 +16,7 @@ export default function Home() {
         {/* 3-column grid of house crests.
             grid-flow-row-dense lets an open info panel (col-span-full) drop to
             the next row while the other houses in its row stay in place. */}
-        <div className="grid grid-cols-3 grid-flow-row-dense gap-x-8 gap-y-12 mt-12">
-          {houses.map((house) => (
-            <HouseDropdown key={house.name} house={house} />
-          ))}
-        </div>
+        <HouseGrid />
       </main>
     </>
   );

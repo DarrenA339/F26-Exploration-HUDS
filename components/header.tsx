@@ -10,11 +10,11 @@ export default function Header() {
       {/* LEFT: Harvard logo, links back to the welcome page */}
       <Link href="/" aria-label="Home" className="shrink-0">
         <Image
-          src="/images/houses/annenberg.jpg"
+          src="/images/harvard-logo.png"
           alt="Harvard"
-          width={72}
+          width={74}
           height={72}
-          className="h-[72px] w-[72px] rounded-full bg-white object-contain p-1"
+          className="h-[72px] w-auto"
           priority
         />
       </Link>

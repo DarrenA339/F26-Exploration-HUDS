@@ -3,6 +3,7 @@ import { FOODS as SAMPLE_FOODS } from "@/data/sampleFoods";
 import {
   isFoodCategory,
   type Allergen,
+  type FoodCategory,
   type DietaryLabel,
   type FoodItem,
   type Meal,
@@ -88,6 +89,51 @@ export async function getFoodsByMeal(meal: Meal): Promise<FoodItem[]> {
     .returns<FoodRow[]>();
   if (error) throw new Error(error.message);
   return data.map(toFoodItem);
+}
+
+/**
+ * Which `menu_entries` rows feed each tab. Breakfast/Lunch/Dinner are HUDS
+ * meals; the other two tabs collect sections from the whole day, matching how
+ * scripts/scrape-huds-menus.mts fills `foods.meals`.
+ */
+const DAY_WIDE_TABS: Partial<Record<Meal, FoodCategory[]>> = {
+  "Salad Bar": ["Salad Bar"],
+  "Desserts & Daily Offerings": ["Desserts", "Fresh Fruit"],
+};
+
+type MenuEntryRow = { category: string; foods: FoodRow | null };
+
+/**
+ * What HUDS is serving on `date` ("2026-12-05") at `meal`, alphabetically.
+ * Each item is filed under that day's HUDS section, which can differ from
+ * `foods.category` (e.g. pancakes are "Breakfast Entrees" at weekend brunch).
+ * An empty list means HUDS hasn't posted that day yet (or it isn't scraped).
+ */
+export async function getMenu(date: string, meal: Meal): Promise<FoodItem[]> {
+  if (!supabase) return sampleFoods().filter((f) => f.meals.includes(meal));
+
+  let query = supabase
+    .from("menu_entries")
+    .select("category, foods(*)")
+    .eq("date", date);
+  const dayWideCategories = DAY_WIDE_TABS[meal];
+  query = dayWideCategories
+    ? query.in("category", dayWideCategories)
+    : query.eq("meal", meal);
+
+  const { data, error } = await query.returns<MenuEntryRow[]>();
+  if (error) throw new Error(error.message);
+
+  // A day-wide tab can list the same dish at lunch and dinner: keep it once.
+  const byId = new Map<string, FoodItem>();
+  for (const entry of data) {
+    if (!entry.foods || byId.has(entry.foods.id)) continue;
+    byId.set(entry.foods.id, {
+      ...toFoodItem(entry.foods),
+      category: isFoodCategory(entry.category) ? entry.category : "Other",
+    });
+  }
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** One item by its slug, or `undefined` if there is no match. */

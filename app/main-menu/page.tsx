@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import MealButton from "@/components/mealButton";
 import FoodCard from "@/components/foodCard";
 import FiltersOverlay from "@/components/filtersOverlay";
@@ -9,7 +10,8 @@ import { useCalorieTracker } from "@/components/calorieTrackerProvider";
 import FoodInfoOverlay from "@/components/foodInfoOverlay";
 import Header from "@/components/header";
 import Preamble from "@/components/preamble";
-import { getFoodsByMeal } from "@/data/foods";
+import { getMenu } from "@/data/foods";
+import { toDateKey } from "@/lib/dates";
 import {
   EMPTY_FILTERS,
   applyFilters,
@@ -25,8 +27,8 @@ import {
   type Meal,
 } from "@/lib/types";
 
-/** The last finished fetch, tagged with the meal it was for. */
-type MenuResult = { meal: Meal; foods: FoodItem[]; error: string | null };
+/** The last finished fetch, tagged with the date + meal it was for. */
+type MenuResult = { key: string; foods: FoodItem[]; error: string | null };
 
 /**
  * Buckets foods by category, in FOOD_CATEGORIES order, dropping empty ones.
@@ -49,49 +51,6 @@ function groupByCategory(
 
 export default function MainMenu() {
   const [meal, setMeal] = useState<Meal>("Breakfast");
-  const [result, setResult] = useState<MenuResult | null>(null);
-  const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
-  // Filters stay applied when switching meals.
-  const [filters, setFilters] = useState<MenuFilters>(EMPTY_FILTERS);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const { isOpen: trackerOpen } = useCalorieTracker();
-
-  // Close the food info overlay with Escape.
-  useEffect(() => {
-    // Leave Escape to the calorie tracker when it is stacked on top.
-    if (!selectedFood || trackerOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedFood(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [selectedFood, trackerOpen]);
-
-  // Re-fetch from Supabase whenever the selected meal changes.
-  useEffect(() => {
-    // If the user switches meals before the last request finishes, ignore the
-    // stale response so it can't overwrite the newer one.
-    let cancelled = false;
-
-    getFoodsByMeal(meal)
-      .then((foods) => {
-        if (!cancelled) setResult({ meal, foods, error: null });
-      })
-      .catch((err: Error) => {
-        if (!cancelled) setResult({ meal, foods: [], error: err.message });
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [meal]);
-
-  // Still loading until a result for the *currently selected* meal arrives.
-  const loading = result?.meal !== meal;
-  const foods = loading ? [] : result.foods;
-  const error = loading ? null : result.error;
-  const visibleFoods = applyFilters(foods, filters);
-  const activeFilterCount = countActiveFilters(filters);
 
   return (
     <>
@@ -116,6 +75,68 @@ export default function MainMenu() {
           ))}
         </div>
 
+        {/* MenuBody reads ?date= from the URL, which Next.js wants inside a
+            Suspense boundary so the rest of the page can still prerender. */}
+        <Suspense fallback={<p className="mt-6 text-center">Loading menu…</p>}>
+          <MenuBody meal={meal} />
+        </Suspense>
+      </main>
+    </>
+  );
+}
+
+/** Filters, the menu sections, and the overlays for one meal. */
+function MenuBody({ meal }: { meal: Meal }) {
+  // The header's date dropdown sets ?date=2026-12-05. No date means today.
+  const dateParam = useSearchParams().get("date");
+  const resultKey = `${dateParam ?? "today"}|${meal}`;
+  const [result, setResult] = useState<MenuResult | null>(null);
+  const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
+  // Filters stay applied when switching meals.
+  const [filters, setFilters] = useState<MenuFilters>(EMPTY_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const { isOpen: trackerOpen } = useCalorieTracker();
+
+  // Close the food info overlay with Escape.
+  useEffect(() => {
+    // Leave Escape to the calorie tracker when it is stacked on top.
+    if (!selectedFood || trackerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedFood(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedFood, trackerOpen]);
+
+  // Re-fetch that day's menu whenever the date or meal changes.
+  useEffect(() => {
+    // If the user switches before the last request finishes, ignore the stale
+    // response so it can't overwrite the newer one.
+    let cancelled = false;
+    const date = dateParam ?? toDateKey(new Date());
+
+    getMenu(date, meal)
+      .then((foods) => {
+        if (!cancelled) setResult({ key: resultKey, foods, error: null });
+      })
+      .catch((err: Error) => {
+        if (!cancelled) setResult({ key: resultKey, foods: [], error: err.message });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dateParam, meal, resultKey]);
+
+  // Still loading until a result for the *currently selected* date + meal arrives.
+  const loading = result?.key !== resultKey;
+  const foods = loading ? [] : result.foods;
+  const error = loading ? null : result.error;
+  const visibleFoods = applyFilters(foods, filters);
+  const activeFilterCount = countActiveFilters(filters);
+
+  return (
+    <>
         <div className="mx-auto mt-6 mb-10 max-w-6xl px-6">
           <div className="mb-6 flex justify-end">
             <button
@@ -148,7 +169,9 @@ export default function MainMenu() {
             </p>
           )}
           {!loading && !error && foods.length === 0 && (
-            <p className="text-center">Nothing on the {meal} menu yet.</p>
+            <p className="text-center">
+              HUDS hasn&apos;t posted a {meal} menu for this day yet.
+            </p>
           )}
           {!loading && !error && foods.length > 0 && visibleFoods.length === 0 && (
             <div className="py-10 text-center">
@@ -180,7 +203,6 @@ export default function MainMenu() {
               </MenuSection>
             ))}
         </div>
-      </main>
 
       {filtersOpen && (
         <FiltersOverlay

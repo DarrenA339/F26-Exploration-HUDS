@@ -1,10 +1,11 @@
 import { supabase } from "@/lib/supabase";
-import type {
-  Allergen,
-  DietaryLabel,
-  FoodItem,
-  Meal,
-  NutritionFacts,
+import {
+  isFoodCategory,
+  type Allergen,
+  type DietaryLabel,
+  type FoodItem,
+  type Meal,
+  type NutritionFacts,
 } from "@/lib/types";
 
 /**
@@ -23,6 +24,8 @@ type FoodRow = {
   id: string;
   name: string;
   meals: Meal[];
+  /** Null until the row has been categorized (see supabase/schema.sql). */
+  category: string | null;
   serving_size: string;
   image_src: string | null;
   dietary_labels: DietaryLabel[];
@@ -36,6 +39,7 @@ function toFoodItem(row: FoodRow): FoodItem {
     id: row.id,
     name: row.name,
     meals: row.meals,
+    category: isFoodCategory(row.category) ? row.category : "Other",
     servingSize: row.serving_size,
     imageSrc: row.image_src || PLACEHOLDER_IMAGE,
     dietaryLabels: row.dietary_labels,

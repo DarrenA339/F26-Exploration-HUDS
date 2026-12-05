@@ -5,6 +5,7 @@ create table if not exists public.foods (
   id             text primary key,               -- kebab-case slug, e.g. 'scrambled-eggs'
   name           text not null,
   meals          text[] not null default '{}',   -- e.g. {'Lunch','Dinner'}
+  category       text,                           -- HUDS menu section, e.g. 'Entrees' (FOOD_CATEGORIES in lib/types.ts)
   serving_size   text not null,                  -- human-readable, e.g. '1/4 cup (45g)'
   image_src      text,                           -- path under public/, null = placeholder
   dietary_labels text[] not null default '{}',
@@ -12,6 +13,9 @@ create table if not exists public.foods (
   allergens      text[] not null default '{}',
   nutrition      jsonb not null                  -- NutritionFacts object, per serving
 );
+
+-- Migration for tables created before `category` existed. Safe to re-run.
+alter table public.foods add column if not exists category text;
 
 -- Table-level privileges for the Data API roles. Newer Supabase projects don't
 -- auto-grant these on new tables, which shows up as "permission denied for

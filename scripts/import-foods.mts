@@ -5,9 +5,13 @@
  *
  * image_src is deliberately omitted from every row, so existing photo paths in
  * the table are never overwritten. Rows are matched on `id`.
+ *
+ * Needs the `category` column: run supabase/schema.sql first if the table
+ * predates it.
  */
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
+import { isFoodCategory } from "../lib/types";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const secretKey = process.env.SUPABASE_SECRET_KEY;
@@ -21,6 +25,7 @@ type ImportRow = {
   id: string;
   name: string;
   meals: string[];
+  category: string;
   serving_size: string;
   dietary_labels: string[];
   ingredients: string[];
@@ -40,6 +45,10 @@ for (const row of rows) {
     process.exit(1);
   }
   seen.add(row.id);
+  if (!isFoodCategory(row.category)) {
+    console.error(`Unknown category "${row.category}" on ${row.id} (see FOOD_CATEGORIES in lib/types.ts)`);
+    process.exit(1);
+  }
 }
 
 const supabase = createClient(url, secretKey, {

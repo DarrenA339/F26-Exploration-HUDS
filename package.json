@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx --env-file=.env.local scripts/seed.mts"
+    "seed": "tsx --env-file=.env.local scripts/seed.mts",
+    "link-images": "tsx --env-file=.env.local scripts/link-food-images.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

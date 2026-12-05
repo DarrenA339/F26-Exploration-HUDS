@@ -9,7 +9,9 @@
     "lint": "eslint",
     "seed": "tsx --env-file=.env.local scripts/seed.mts",
     "import-foods": "tsx --env-file=.env.local scripts/import-foods.mts",
-    "link-images": "tsx --env-file=.env.local scripts/link-food-images.mts"
+    "link-images": "tsx --env-file=.env.local scripts/link-food-images.mts",
+    "scrape-menus": "tsx scripts/scrape-huds-menus.mts",
+    "import-menus": "tsx --env-file=.env.local scripts/import-huds-menus.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
